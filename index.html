@@ -1,0 +1,309 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Calculator</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#000000"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#f8f5ff;--card:#fff;--tx:#1b1530;--mu:#7a7390;--pr:#7c4dff;--me:#e4d9ff;--th:#fff;--bd:#e6e0f5}
+@media(prefers-color-scheme:dark){:root{--bg:#0e0b16;--card:#1a1526;--tx:#efeaff;--mu:#9a93b3;--me:#3b2a78;--th:#1f192d;--bd:#2c2540}}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}html,body{height:100%}
+body{font:16px system-ui,sans-serif;background:var(--bg);color:var(--tx);overscroll-behavior:none}
+[hidden]{display:none!important}.scr{height:100dvh;display:flex;flex-direction:column;max-width:720px;margin:auto}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+.b{background:var(--pr);color:#fff;border-radius:14px;padding:14px;width:100%;font-weight:600}.b.o{background:none;border:2px solid var(--pr);color:var(--pr)}
+input{font:inherit;color:var(--tx);background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:13px;width:100%;outline:0}
+#setup{justify-content:center;padding:28px;gap:12px;text-align:center}
+.logo{width:96px;height:96px;border-radius:50%;margin:0 auto;background:linear-gradient(135deg,#7c4dff,#ff5fa2);display:grid;place-items:center;font-size:48px}
+h1{letter-spacing:3px}.mu{color:var(--mu);font-size:14px}
+header{display:flex;align-items:center;gap:6px;padding:10px 12px;background:var(--card);border-bottom:1px solid var(--bd)}
+header button{font-size:20px;padding:6px 8px}.hd{flex:1;display:flex;flex-direction:column}.hd small{color:var(--mu)}
+.av{width:42px;height:42px;border-radius:50%;background:linear-gradient(135deg,#7c4dff,#ff5fa2);color:#fff;display:grid;place-items:center;font-weight:700}
+#banner{background:var(--me);padding:10px 14px;font-size:14px;display:flex;gap:10px;align-items:center}#banner b{letter-spacing:2px}#banner button{background:var(--pr);color:#fff;border-radius:10px;padding:6px 12px}
+#list{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex}.row.me{justify-content:flex-end}.bub{max-width:80%;padding:8px 11px 5px;border-radius:18px;background:var(--th);box-shadow:0 1px 2px #0002;word-wrap:break-word;white-space:pre-wrap;animation:pop .18s}
+.me .bub{background:var(--me);border-bottom-right-radius:5px}.th .bub{border-bottom-left-radius:5px}
+@keyframes pop{from{transform:scale(.9);opacity:0}}@keyframes bounce{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.bub.stk{background:none;box-shadow:none}.sk{font-size:64px;display:inline-block;animation:bounce 1.6s infinite}
+.meta{font-size:11px;color:var(--mu);text-align:right;margin-top:2px}.meta.rd{color:#2196f3}.q{border-left:3px solid var(--pr);padding:2px 8px;margin-bottom:4px;font-size:13px;color:var(--mu);background:#7c4dff18;border-radius:6px}
+.rx{font-size:14px;margin-top:-2px}.del{color:var(--mu)}.media img,.media video{max-width:100%;max-height:300px;border-radius:12px;display:block}.media audio{max-width:100%}.file{color:var(--pr)}
+#rbar{display:flex;align-items:center;padding:8px 14px;background:var(--card);border-top:1px solid var(--bd);font-size:14px;gap:8px}#rbar span{flex:1;color:var(--mu);overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#panel{height:240px;background:var(--card);border-top:1px solid var(--bd);display:flex;flex-direction:column}#tabs{display:flex}#tabs button{flex:1;padding:8px;color:var(--mu)}#tabs .on{color:var(--pr);border-bottom:2px solid var(--pr)}
+#grid{flex:1;overflow:auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(48px,1fr));padding:6px;align-content:start}#grid button{font-size:28px;padding:6px}#grid.s button{font-size:42px}
+footer{display:flex;gap:4px;align-items:center;padding:8px;background:var(--card);border-top:1px solid var(--bd);padding-bottom:max(8px,env(safe-area-inset-bottom))}footer button{font-size:22px;padding:6px}footer input{border-radius:22px}#snd{color:var(--pr)}#mic.rec{color:red;animation:bounce 1s infinite}
+#sheetbg{position:fixed;inset:0;background:#0006;display:flex;align-items:flex-end;justify-content:center;z-index:5}#sheet{background:var(--card);width:100%;max-width:720px;border-radius:22px 22px 0 0;padding:14px;display:flex;flex-direction:column;gap:4px}#sheet button{text-align:left;padding:12px;border-radius:10px}#sheet .re{display:flex;justify-content:space-around;font-size:28px}#sheet .re button{padding:4px}
+#call{position:fixed;inset:0;background:#0b0816;color:#fff;z-index:9;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:40px 20px}
+#rv{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:-1}#lv{position:absolute;top:16px;right:16px;width:96px;border-radius:14px;z-index:1}
+#cbar{display:flex;gap:16px}#cbar button{width:62px;height:62px;border-radius:50%;background:#fff3;font-size:26px}#cbar .red{background:#e53935}#cbar .grn{background:#2e7d32}#cbar .off{background:#fff}
+#toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#000c;color:#fff;padding:10px 16px;border-radius:20px;z-index:20;font-size:14px}
+body.priv #chat{filter:blur(24px)}
+.ci{display:flex;gap:12px;align-items:center;padding:12px 14px;border-bottom:1px solid var(--bd);cursor:pointer}.ci .m{flex:1;min-width:0}.ci .m div{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.bd{background:var(--pr);color:#fff;border-radius:12px;padding:1px 8px;font-size:12px}.dot{width:10px;height:10px;border-radius:50%;background:#2ecc71}#sheet input{margin:4px 0}
+button{touch-action:manipulation}
+#decoy{background:#000;color:#fff;justify-content:flex-end;padding:12px 12px max(18px,env(safe-area-inset-bottom));max-width:none}
+#cd{font-size:72px;font-weight:300;text-align:right;padding:8px 14px 18px;min-height:110px;overflow:hidden;white-space:nowrap;user-select:none;-webkit-user-select:none}
+#cg{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;max-width:460px;width:100%;margin:0 auto}
+#cg button{height:min(18vw,84px);border-radius:999px;background:#333;color:#fff;font-size:30px;text-align:center}#cg .fn{background:#a5a5a5;color:#000}#cg .op{background:#ff9f0a}
+@font-face{font-family:Fraunces;src:url(lib/fraunces.woff2) format("woff2");font-weight:600;font-display:swap}
+:root{--bg:#edeff5;--card:#fff;--tx:#161b33;--mu:#6b7090;--pr:#ffb020;--th:#fff;--bd:#dfe3ee;--me:#161b33;--met:#f4f1ff;--ser:Fraunces,Georgia,serif}
+@media(prefers-color-scheme:dark){:root{--bg:#0a0e1f;--card:#121830;--tx:#eceefb;--mu:#8e94b8;--th:#1b2342;--bd:#222b4d;--me:#ffb020;--met:#1a1200}.me .meta.rd{color:#0b5fa5!important}.me .q{background:#0000001a!important;border-color:var(--met)!important}}
+h1,h2,.hd b,.ci b,header>b{font-family:var(--ser);font-weight:600}h1{font-size:34px;letter-spacing:.5px}
+.logo{width:132px;height:84px;border-radius:0;font-size:0;background:radial-gradient(circle at 35% 50%,var(--tx) 0 33%,transparent 34%),radial-gradient(circle at 65% 50%,var(--pr) 0 33%,transparent 34%)}
+.b{background:var(--tx);color:var(--bg)}.b.o{background:none;border:2px solid var(--tx);color:var(--tx)}
+.av{background:var(--tx);color:var(--bg);box-shadow:0 0 0 2.5px var(--pr);font-family:var(--ser)}
+header{background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+#list{background:var(--bg);gap:5px}
+.bub{border-radius:18px;box-shadow:none;padding:8px 12px 5px}
+.me .bub{background:var(--me);color:var(--met);border-bottom-right-radius:4px}.th .bub{background:var(--th);border:1px solid var(--bd);border-bottom-left-radius:4px}
+.bub.stk{background:none!important;border:0!important}
+.me .meta{color:color-mix(in srgb,var(--met) 70%,transparent)}.me .meta.rd{color:#7fe3ff}.me .q{background:#ffffff1f;border-color:var(--pr);color:inherit}.q{background:color-mix(in srgb,var(--pr) 14%,transparent)}
+#banner{background:color-mix(in srgb,var(--pr) 22%,var(--card));color:var(--tx)}#banner button{background:var(--tx);color:var(--bg)}
+footer input{background:var(--card);border:1px solid var(--bd)}#snd{background:var(--pr);color:#161b33;border-radius:50%;width:42px;height:42px;padding:0;font-size:18px}
+.bd{background:var(--pr);color:#161b33;font-weight:700}.ci:active{background:var(--bd)}
+</style></head><body>
+
+<div id="setup" class="scr" hidden>
+ <div class="logo"></div><h1>TWO SOUL</h1><p class="mu">Just Two People. One Private World.</p>
+ <input id="name" placeholder="Your name" maxlength="24">
+ <button class="b" id="create">Create Connection</button>
+ <input id="code" placeholder="Partner's connection code" autocapitalize="none" autocomplete="off">
+ <button class="b o" id="join">Join Connection</button>
+ <button class="mu" id="offj" style="padding:8px">Join without internet (scan)</button><button class="mu" id="restore0" style="padding:8px">Restore from backup</button>
+</div>
+
+<div id="decoy" class="scr" hidden><div id="cd">0</div><div id="cg"></div></div>
+<div id="lock" class="scr" hidden style="justify-content:center;padding:28px;gap:12px;text-align:center"><div class="logo"></div><h2 id="lt">Enter PIN</h2><input id="pin" type="password" inputmode="numeric" maxlength="12" placeholder="PIN"><button class="b" id="unlock">Unlock</button></div>
+<div id="home" class="scr" hidden><header><b style="flex:1;font-size:20px;letter-spacing:2px">TWO SOUL</b><button id="addc">➕</button><button id="hmn">⋮</button></header><div id="clist" style="flex:1;overflow:auto"></div></div>
+<div id="chat" class="scr" hidden>
+ <header><button id="bk">←</button><div class="av" id="av"></div><div class="hd"><b id="pn"></b><small id="st"></small></div><button id="vc">📞</button><button id="vv">🎥</button><button id="mn">⋮</button></header>
+ <div id="banner" hidden></div><div id="list"></div><div id="rbar" hidden></div>
+ <div id="panel" hidden><div id="tabs"><button data-m="e" class="on">Emoji</button><button data-m="s">Stickers</button></div><div id="grid"></div></div>
+ <footer><button id="emo">😊</button><button id="att">📎</button><input id="txt" placeholder="Message" autocomplete="off"><button id="mic">🎤</button><button id="snd">➤</button></footer>
+</div>
+
+<div id="call" hidden><video id="rv" autoplay playsinline></video><video id="lv" autoplay playsinline muted></video>
+ <div style="text-align:center;margin-top:60px"><h2 id="cn"></h2><p id="cs"></p></div>
+ <div id="cbar"><button id="cacc" class="grn">📞</button><button id="cmute">🎙️</button><button id="ccam">🔄</button><button id="cend" class="red">⛔</button></div></div>
+
+<div id="scan" hidden style="position:fixed;inset:0;background:#000;z-index:12;display:flex;flex-direction:column"><video id="sv" playsinline muted style="flex:1;min-height:0;object-fit:cover"></video><canvas id="sc" hidden></canvas><div style="padding:12px;display:flex;gap:8px;background:#000"><input id="spaste" placeholder="…or paste the text here"><button id="sok" class="b" style="width:auto;padding:12px 18px">OK</button><button id="scx" style="color:#fff;padding:12px">✕</button></div></div>
+<input type="file" id="file" hidden><input type="file" id="rfile" hidden accept=".tsbak,application/json">
+<script src="lib/peerjs.min.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js';document.head.appendChild(s)"></script>
+<script src="lib/qrcode.min.js" onerror="var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';document.head.appendChild(s)"></script>
+<script src="lib/jsQR.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js';document.head.appendChild(s)"></script>
+<script>
+const $=s=>document.querySelector(s),E=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+let A=null,cur=null,chats=[],started=false,inCall=false,hideAt=0,pmode='e',toastT;
+const te=new TextEncoder(),td=new TextDecoder(),u8=x=>Uint8Array.from(atob(x),c=>c.charCodeAt(0));let K=null,q=Promise.resolve();
+const save=()=>{q=q.then(async()=>{if(!K||!A)return;const iv=crypto.getRandomValues(new Uint8Array(12)),ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},K,te.encode(JSON.stringify(A))));localStorage.tsx=JSON.stringify({i:b64(iv),c:b64(ct)})}).catch(()=>{})};
+async function newKey(){const raw=crypto.getRandomValues(new Uint8Array(32));localStorage.tsk=b64(raw);K=await crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt'])}
+async function openStore(){try{K=await crypto.subtle.importKey('raw',u8(localStorage.tsk),'AES-GCM',false,['encrypt','decrypt']);const o=JSON.parse(localStorage.tsx),t=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(o.i)},K,u8(o.c));A=norm(JSON.parse(td.decode(t)));await ensureId();save();return true}catch{return false}}
+async function ensureId(){if(A.id)return;const kp=await crypto.subtle.generateKey({name:'ECDH',namedCurve:'P-256'},true,['deriveKey']);A.id={pub:await crypto.subtle.exportKey('jwk',kp.publicKey),priv:await crypto.subtle.exportKey('jwk',kp.privateKey)}}
+const norm=o=>{if(o.chats)return o;const id=o.id;delete o.id;return{id,chats:[o],rec:[]}};
+const pubStr=j=>j.x+'.'+j.y;
+async function unlockWith(p){try{const k=await key(p,u8(localStorage.tss)),o=JSON.parse(localStorage.tsx),t=await crypto.subtle.decrypt({name:'AES-GCM',iv:u8(o.i)},k,u8(o.c));K=k;A=norm(JSON.parse(td.decode(t)));await ensureId();save();return true}catch{return false}}
+function lockUI(title,fn){$('#setup').hidden=true;$('#lock').hidden=false;$('#lt').textContent=title;const go=async()=>{const p=$('#pin').value;if(!/^\d{4,12}$/.test(p))return toast('PIN: 4-12 digits');$('#unlock').disabled=true;const ok=await fn(p);$('#unlock').disabled=false;if(ok){$('#pin').value='';start()}else toast('Wrong PIN')};$('#unlock').onclick=go;$('#pin').onkeydown=e=>{if(e.key=='Enter')go()}}
+async function boot(){
+ if(localStorage.tsk&&localStorage.tsx&&await openStore())return start();
+ if(localStorage.tsx)return lockUI('Enter your old PIN once (to remove it)',async p=>{if(!await unlockWith(p))return false;const bl=[];for(const c of A.chats)for(const m of c.msgs)if(m.k=='file'||m.k=='voice'){try{bl.push([m.id,await getB(m.id)])}catch{}}await newKey();for(const [id,b] of bl)if(b)await putB(id,b);save();await q;localStorage.removeItem('tss');return true});
+ if(localStorage.ts){try{A=norm(JSON.parse(localStorage.ts))}catch{localStorage.removeItem('ts');return boot()}await newKey();await ensureId();save();await q;localStorage.removeItem('ts');return start()}
+ $('#setup').hidden=false;if(pendingJoin){$('#code').value=pendingJoin;toast('Invite found! Enter your name, then tap Join Connection')}}
+const toast=t=>{let e=$('#toast');if(e)e.remove();e=E('div','',t);e.id='toast';document.body.append(e);clearTimeout(toastT);toastT=setTimeout(()=>e.remove(),2500)};
+// ---- local media store (IndexedDB) ----
+const dbp=new Promise(r=>{const q=indexedDB.open('ts',1);q.onupgradeneeded=()=>q.result.createObjectStore('f');q.onsuccess=()=>r(q.result)});
+const idb=async(m,k,v)=>{const d=await dbp;return new Promise(r=>{const o=d.transaction('f',m=='get'?'readonly':'readwrite').objectStore('f');const x=m=='get'?o.get(k):m=='del'?o.delete(k):o.put(v,k);x.onsuccess=()=>r(x.result)})};
+const putB=async(id,bl)=>{const iv=crypto.getRandomValues(new Uint8Array(12));await idb('put',id,{iv,ct:await crypto.subtle.encrypt({name:'AES-GCM',iv},K,await bl.arrayBuffer()),type:bl.type})};
+const getB=async id=>{const v=await idb('get',id);if(!v)return null;if(v instanceof Blob)return v;return new Blob([await crypto.subtle.decrypt({name:'AES-GCM',iv:v.iv},K,v.ct)],{type:v.type})};
+// ---- sheets ----
+function sheet(rows){const bg=E('div');bg.id='sheetbg';const s=E('div');s.id='sheet';bg.append(s);bg.onclick=e=>{if(e.target==bg)bg.remove()};rows(s,()=>bg.remove());document.body.append(bg)}
+const urls={},fmt=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+// ---- setup ----
+function ask(){if('Notification' in window&&Notification.permission=='default')Notification.requestPermission()}
+const rc=()=>Array.from(crypto.getRandomValues(new Uint8Array(12)),b=>'abcdefghjkmnpqrstuvwxyz23456789'[b%31]).join('');
+const cleanCode=v=>v.trim().toLowerCase().replace(/[^a-z0-9]/g,'');
+const newC=(role,code,name)=>({id:crypto.randomUUID(),code,role,name,msgs:[],rec:[]});
+async function mk(role,c){await newKey();A={chats:[newC(role,c,$('#name').value.trim()||'Me')],rec:[]};await ensureId();save();ask();start(true)}
+$('#create').onclick=()=>{mk('a',rc())};
+$('#join').onclick=()=>{const c=cleanCode($('#code').value);if(c.length<8)return toast('Enter the full code');pendingJoin=null;mk('b',c)};
+function start(r){if(started)return;started=true;$('#lock').hidden=true;$('#setup').hidden=true;chats=A.chats.map(c=>{try{return Chat(c)}catch(e){fail(e);return null}}).filter(Boolean);r?reveal():showDecoy()}
+function showDecoy(){cur=null;['setup','lock','chat','home'].forEach(i=>$('#'+i).hidden=true);$('#decoy').hidden=false}
+function reveal(){$('#decoy').hidden=true;if(chats.length==1)chats[0].open();else showList();handleInvite()}
+let pendingJoin=(location.hash.match(/^#j=([a-z0-9]{8,})/i)||[])[1];if(pendingJoin){pendingJoin=pendingJoin.toLowerCase();history.replaceState(null,'',location.pathname+location.search)}
+function handleInvite(){if(!pendingJoin)return;const c=pendingJoin;pendingJoin=null;const ex=chats.find(h=>h.S.code==c);if(ex)return ex.open();
+ sheet((x,close)=>{x.append(E('b','','You were invited 💜'),E('p','mu','Join this private chat?'));const n=E('input');n.placeholder='Your name in this chat';n.value=A.chats[0]?A.chats[0].name:'';const y=E('button','b','Join chat');y.onclick=()=>{close();addChat('b',c,n.value.trim()||'Me')};const no=E('button','','Not now');no.onclick=close;x.append(n,y,no)})}
+addEventListener('hashchange',()=>{const m=location.hash.match(/^#j=([a-z0-9]{8,})/i);if(m&&started){pendingJoin=m[1].toLowerCase();history.replaceState(null,'',location.pathname+location.search);handleInvite()}});
+function showList(){cur=null;['setup','lock','chat'].forEach(i=>$('#'+i).hidden=true);$('#home').hidden=false;refreshList()}
+function refreshList(){if($('#home').hidden)return;const l=$('#clist');l.innerHTML='';if(!chats.length)l.append(E('p','mu','Tap ➕ to start a chat.'));
+ chats.forEach(ch=>{const C=ch.S,m=C.msgs[C.msgs.length-1],r=E('div','ci'),bx=E('div','m'),pv=E('div','',C.paired?(m?(m.del?'🚫 Deleted':(m.k=='text'||m.k=='sticker')?m.text:'📎 '+(m.fname||'Media')):'Say hi 👋'):(C.role=='a'?'Waiting… code: '+C.code:'Connecting…'));pv.style.color='var(--mu)';
+  bx.append(E('b','',C.peer||'New chat'),pv);r.append(E('div','av',(C.peer||'?')[0].toUpperCase()),bx);if(ch.online())r.append(E('span','dot'));if(C.unread)r.append(E('span','bd',C.unread));r.onclick=()=>ch.open();l.append(r)})}
+function addChat(role,code,name){const C=newC(role,code,name);A.chats.push(C);save();ask();const ch=Chat(C);chats.push(ch);ch.open()}
+$('#bk').onclick=showList;
+$('#addc').onclick=()=>sheet((x,close)=>{const n=E('input');n.placeholder='Your name in this chat';n.value=A.chats[0]?A.chats[0].name:'';const co=E('input');co.placeholder="Partner's code (only to join)";const c1=E('button','b','Create new connection'),c2=E('button','b o','Join with code');
+ c1.onclick=()=>{close();addChat('a',rc(),n.value.trim()||'Me')};c2.onclick=()=>{const c=cleanCode(co.value);if(c.length<8)return toast('Enter the full code');if(A.chats.some(z=>z.code==c))return toast('Already added');close();addChat('b',c,n.value.trim()||'Me')};const c3=E('button','','📡 Join without internet (scan)');c3.onclick=()=>{close();offJoin()};x.append(n,c1,co,c2,c3)});
+$('#hmn').onclick=()=>sheet((x,close)=>{const a=(t,fn)=>{const b=E('button','',t);b.onclick=()=>{close();fn()};x.append(b)};a('💾 Encrypted backup (all chats)',backup);a('♻️ Restore backup',()=>$('#rfile').click());a('🫥 Hide app (show calculator)',showDecoy);a('🚨 Panic wipe: delete everything',()=>{if(confirm('Delete EVERYTHING on this device?')){localStorage.clear();indexedDB.deleteDatabase('ts');location.reload()}})});
+function Chat(S){
+let peer,conn,online=false,blocked='?',replyTo=null,typing=false,tT,lastTyp=0,dialAt=0,call,lstream,facing='user',ctimer,rec;
+const me={},other=()=>S.code+'-'+(S.role=='a'?'b':'a');
+// ---- connection (WebRTC data channel via PeerJS signaling; chat itself is device-to-device) ----
+function connect(){
+ peer=new Peer(S.code+'-'+S.role,{config:{iceServers:[{urls:'stun:stun.l.google.com:19302'},{urls:'stun:stun1.l.google.com:19302'}]}});
+ peer.on('open',dial);peer.on('connection',adopt);peer.on('call',onCall);peer.on('disconnected',()=>setTimeout(()=>{try{peer.reconnect()}catch{}},2000));
+ peer.on('error',e=>{if(e.type=='unavailable-id'){peer.destroy()}});
+}
+function dial(){if(S.role!='b'||online||!peer||!peer.open||Date.now()-dialAt<8000)return;dialAt=Date.now();adopt(peer.connect(other(),{reliable:true}))}
+function adopt(c){if(conn&&conn!==c)try{conn.close()}catch{}conn=c;blocked='?';const go=()=>{if(conn!==c)return;online=true;S.paired=true;save();send({t:'hi',name:S.name,pk:pubStr(A.id.pub)});status()};
+ c.open?go():c.on('open',go);c.on('data',onData);c.on('close',()=>{if(conn===c){online=false;typing=false;status()}});c.on('error',()=>{})}
+const send=o=>{if(online&&conn&&conn.open&&(!blocked||o.t=='hi')){try{conn.send(o);return true}catch{}}return false};
+function status(){if(cur!==me){refreshList();return}$('#pn').textContent=S.peer||'Your partner';$('#av').textContent=(S.peer||'?')[0].toUpperCase();$('#st').textContent=typing?'typing…':online?(conn&&conn.peer=='local'?'online (no internet)':'online')+(S.vf?' 🔒✓':''):'offline';
+ const b=$('#banner'),bad=blocked&&blocked!='?';b.innerHTML='';b.hidden=false;b.style.background=bad?'#e5393577':'';const add=(t,l,fn)=>{b.append(t+' ');if(l){const x=E('button','',l);x.onclick=fn;b.append(x)}};
+ if(bad)add('⚠️ Partner identity CHANGED! New phone or an intruder.','Check',showSafety);
+ else if(!S.paired&&S.role=='a'){b.append('Invite: ');b.append(E('b','',S.code));const x=E('button','','Share link');x.onclick=shareCode;b.append(x);const q2=E('button','','QR');q2.onclick=showQR;b.append(q2)}
+ else if(!S.paired)add('Connecting to your partner…');
+ else if(S.pk&&!S.vf)add('🔐 Not verified. Compare the safety number.','Verify',showSafety);
+ else b.hidden=true}
+async function showSafety(){const bad=blocked&&blocked!='?',t=bad?blocked:S.pk;if(!t)return toast('Connect with your partner first');
+ const h=new Uint8Array(await crypto.subtle.digest('SHA-256',te.encode([pubStr(A.id.pub),t].sort().join('|'))));let n='';for(let i=0;i<6;i++)n+=String(((h[i*2]<<8)|h[i*2+1])%100000).padStart(5,'0')+(i%3==2?'\n':'  ');
+ sheet((x,close)=>{x.append(E('b','','Safety number'),E('p','mu','Call your partner and read this aloud. If it is identical on both phones, nobody is in between.'));const d=E('div','',n.trim());d.style.cssText='font:700 22px monospace;text-align:center;white-space:pre;padding:10px';x.append(d);
+  const bt=E('button','',bad?'⚠️ Accept the NEW identity':'✅ Numbers match');bt.onclick=()=>{if(bad){S.pk=blocked;blocked=null;flush();sendReads()}S.vf=!bad;save();status();close()};x.append(bt);const c=E('button','','Close');c.onclick=close;x.append(c)})}
+function ttlSheet(){sheet((x,close)=>{x.append(E('b','','Disappearing messages (both phones)'));[['Off',0],['1 minute',60],['1 hour',3600],['1 day',86400],['1 week',604800]].forEach(([t,v])=>{const b=E('button','',((S.ttl||0)==v?'✅ ':'')+t);b.onclick=()=>{S.ttl=v;save();send({t:'ttl',v});close();toast('Set: '+t)};x.append(b)})})}
+async function purge(){const now=Date.now(),g=S.msgs.filter(m=>m.exp&&m.exp<now);if(!g.length)return;for(const m of g){await idb('del',m.id);if(urls[m.id]){URL.revokeObjectURL(urls[m.id]);delete urls[m.id]}}S.msgs=S.msgs.filter(m=>!(m.exp&&m.exp<now));save();render()}
+const inv=()=>location.href.split('#')[0]+'#j='+S.code;
+function shareCode(){const t='Join me on TWO SOUL 💜 Tap to connect:\n'+inv();navigator.share?navigator.share({text:t}).catch(()=>{}):navigator.clipboard.writeText(t).then(()=>toast('Invite link copied'))}
+function showQR(){sheet((x,close)=>{x.append(E('b','','Scan to join'));const d=E('div');d.style.cssText='background:#fff;color:#000;padding:12px;border-radius:12px;margin:8px auto;word-break:break-all;font-size:12px';x.append(d);if(typeof QRCode=='undefined')d.textContent=inv();else new QRCode(d,{text:inv(),width:220,height:220});const c=E('button','','Close');c.onclick=close;x.append(c)})}
+// ---- messages ----
+async function sendMsg(k,o={}){const m={id:crypto.randomUUID(),f:'me',ts:Date.now(),k,st:0,exp:S.ttl?Date.now()+S.ttl*1000:0,reply:replyTo,...o};S.msgs.push(m);save();setReply(null);render();await tx(m)}
+async function tx(m){if(!online||m.del)return;const p={t:'m',id:m.id,k:m.k,text:m.text,reply:m.reply,ts:m.ts,fname:m.fname,mime:m.mime};
+ if(m.k=='file'||m.k=='voice'){const bl=await getB(m.id);if(!bl)return;p.buf=await bl.arrayBuffer()}
+ if(send(p)&&m.st==0){m.st=1;save();render()}}
+async function flush(){for(const m of S.msgs.filter(m=>m.f=='me'&&m.st<2&&!m.del))await tx(m)}
+function sendReads(){if(document.hidden||!online||cur!==me)return;const ids=S.msgs.filter(m=>m.f=='them'&&!m.rd).map(m=>m.id);if(ids.length){S.msgs.forEach(m=>{if(ids.includes(m.id))m.rd=true});save();send({t:'read',ids})}}
+async function onData(d){if(blocked&&d.t!='hi')return;const f=id=>S.msgs.find(m=>m.id==id);
+ if(d.t=='hi'){S.peer=d.name;const pk=d.pk||'unknown';if(!S.pk){S.pk=pk;S.vf=false;blocked=null}else if(S.pk==pk)blocked=null;else blocked=pk;save();status();if(!blocked){flush();sendReads()}}
+ else if(d.t=='m'){if(!f(d.id)){const m={id:d.id,f:'them',ts:d.ts,k:d.k,text:d.text,reply:d.reply,fname:d.fname,mime:d.mime,exp:S.ttl?Date.now()+S.ttl*1000:0};if(d.buf)await putB(m.id,new Blob([d.buf],{type:d.mime}));S.msgs.push(m);S.msgs.sort((a,b)=>a.ts-b.ts);if(cur!==me)S.unread=(S.unread||0)+1;save();
+   if((document.hidden||cur!==me)&&'Notification' in window&&Notification.permission=='granted')new Notification('Calculator',{body:'Tap to open',icon:'icon-192.png'})}
+  send({t:'ack',id:d.id});typing=false;status();render();sendReads()}
+ else if(d.t=='ack'){const m=f(d.id);if(m&&m.st<2){m.st=2;save();render()}}
+ else if(d.t=='read'){d.ids.forEach(i=>{const m=f(i);if(m){m.st=3}});save();render()}
+ else if(d.t=='typing'){typing=true;status();clearTimeout(tT);tT=setTimeout(()=>{typing=false;status()},3000)}
+ else if(d.t=='react'){const m=f(d.id);if(m){(m.react=m.react||{}).them=d.e;save();render()}}
+ else if(d.t=='ttl'){S.ttl=d.v;save()}
+ else if(d.t=='del'){const m=f(d.id);if(m){m.del=true;m.text='';save();render()}}}
+// ---- rendering ----
+function bubble(m){const w=E('div','row '+(m.f=='me'?'me':'th')),b=E('div','bub');w.append(b);
+ if(m.del)b.append(E('i','del','🚫 Message deleted'));else{
+  if(m.reply){const q=S.msgs.find(x=>x.id==m.reply);b.append(E('div','q',q?(q.del?'Deleted message':(q.k=='text'||q.k=='sticker')?q.text:'📎 '+(q.fname||'Voice/Media')):'Message'))}
+  if(m.k=='text')b.append(E('span','',m.text));else if(m.k=='sticker'){b.classList.add('stk');b.append(E('span','sk',m.text))}else{const h=E('div','media');b.append(h);fill(m,h)}}
+ const mt=E('div','meta',fmt(m.ts)+(m.f=='me'&&!m.del?' '+['🕓','✓','✓✓','✓✓'][m.st]:''));if(m.st==3&&m.f=='me')mt.classList.add('rd');b.append(mt);
+ const r=m.react||{},rs=[r.me,r.them].filter(Boolean);if(rs.length&&!m.del)b.append(E('div','rx',rs.join('')));
+ b.onclick=()=>sheetFor(m);return w}
+async function fill(m,h){let u=urls[m.id];if(!u){const bl=await getB(m.id);if(!bl){h.textContent='⏳ '+(m.fname||'file');return}u=urls[m.id]=URL.createObjectURL(bl)}
+ const t=m.mime||'';let e;if(t.startsWith('image/')){e=E('img');e.src=u}else if(t.startsWith('video/')){e=E('video');e.src=u;e.controls=true}else if(t.startsWith('audio/')){e=E('audio');e.src=u;e.controls=true}else{e=E('a','file','📄 '+m.fname);e.href=u;e.download=m.fname}
+ e.onclick=ev=>ev.stopPropagation();h.append(e)}
+function render(){if(cur!==me)return;const l=$('#list'),near=l.scrollHeight-l.scrollTop-l.clientHeight<150;l.innerHTML='';S.msgs.forEach(m=>l.append(bubble(m)));if(near)l.scrollTop=l.scrollHeight}
+function setReply(id){replyTo=id;if(cur!==me)return;const r=$('#rbar');r.hidden=!id;if(id){const m=S.msgs.find(x=>x.id==id);r.innerHTML='';const s=E('span','','↩ '+(m.k=='text'||m.k=='sticker'?m.text:'📎 '+(m.fname||'Media')));const x=E('button','','✕');x.onclick=()=>setReply(null);r.append(s,x)}}
+function sheetFor(m){sheet((s,close)=>{if(!m.del){const re=E('div','re');['👍','❤️','😂','😮','😢','🙏'].forEach(e=>{const b=E('button','',e);b.onclick=()=>{const r=m.react=m.react||{};r.me=r.me==e?null:e;send({t:'react',id:m.id,e:r.me});save();render();close()};re.append(b)});s.append(re);
+  const a=(t,fn)=>{const b=E('button','',t);b.onclick=()=>{close();fn()};s.append(b)};
+  a('↩ Reply',()=>{setReply(m.id);$('#txt').focus()});if(m.k=='text')a('📋 Copy',()=>navigator.clipboard.writeText(m.text).then(()=>toast('Copied')));
+  a('🗑 Delete',()=>{m.del=true;m.text='';if(m.f=='me')send({t:'del',id:m.id});save();render()})}else{const b=E('button','','Close');b.onclick=close;s.append(b)}})}
+// ---- calls (WebRTC media) ----
+const mm=v=>navigator.mediaDevices.getUserMedia({audio:true,video:v?{facingMode:facing}:false});
+function ui(state,video){$('#call').hidden=false;$('#cn').textContent=S.peer||'Partner';$('#cacc').hidden=state!='ring';$('#cmute').hidden=state=='ring';$('#ccam').hidden=state=='ring'||!video;$('#lv').hidden=!video;$('#cs').textContent=state=='ring'?'Incoming '+(video?'video':'voice')+' call…':state=='dial'?'Calling…':''}
+async function startCall(video){if(conn&&conn.peer=='local')return toast('Calls need internet. Chat works offline.');if(inCall)return toast('Already in a call');if(!online||blocked)return toast('Partner is offline or not trusted yet');try{lstream=await mm(video)}catch{return toast('Camera/mic permission needed')}inCall=true;
+ $('#lv').srcObject=lstream;ui('dial',video);wire(peer.call(other(),lstream,{metadata:{video}}),video)}
+function onCall(c){if(call||blocked||inCall){c.close();return}const video=!!(c.metadata&&c.metadata.video);call=c;ui('ring',video);
+ $('#cacc').onclick=async()=>{try{lstream=await mm(video)}catch{toast('Permission needed');return endCall()}inCall=true;$('#lv').srcObject=lstream;ui('talk',video);c.answer(lstream);wire(c,video)};c.on('close',endCall)}
+function wire(c,video){call=c;c.on('stream',rs=>{$('#rv').srcObject=rs;ui('talk',video);const t0=Date.now();clearInterval(ctimer);ctimer=setInterval(()=>{const s=Math.floor((Date.now()-t0)/1000);$('#cs').textContent=String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')},500)});c.on('close',endCall);c.on('error',endCall)}
+function endCall(){if(!call&&!lstream)return;inCall=false;clearInterval(ctimer);if(lstream)lstream.getTracks().forEach(t=>t.stop());lstream=null;if(call){try{call.close()}catch{}}call=null;$('#rv').srcObject=null;$('#call').hidden=true;$('#cmute').classList.remove('off')}
+
+function bind(){
+$('#mn').onclick=()=>sheet((s,close)=>{const a=(t,fn)=>{const b=E('button','',t);b.onclick=()=>{close();fn()};s.append(b)};
+ a('🔗 Share invite link',shareCode);a('▦ Show QR code',showQR);a('📡 Connect without internet',()=>offStart(me));a('🔐 Safety number',showSafety);a('⏳ Disappearing messages',ttlSheet);a('🫥 Hide app (show calculator)',showDecoy);a('🗑 Delete this chat',()=>{if(confirm('Delete this chat from this device?'))me.destroy()});a('💾 Encrypted backup',backup);a('♻️ Restore backup',()=>$('#rfile').click());
+ a('🚨 Panic wipe: delete everything on this device',()=>{if(confirm('This deletes your chat from THIS device. Make a backup first. Continue?')){localStorage.clear();indexedDB.deleteDatabase('ts');location.reload()}})});
+// ---- input ----
+$('#txt').oninput=()=>{if(Date.now()-lastTyp>2000){lastTyp=Date.now();send({t:'typing'})}};
+$('#txt').onkeydown=e=>{if(e.key=='Enter')$('#snd').click()};
+$('#snd').onclick=()=>{const v=$('#txt').value.trim();if(!v)return;$('#txt').value='';sendMsg('text',{text:v})};
+$('#att').onclick=()=>$('#file').click();
+$('#file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;if(f.size>60e6)return toast('File too large (max 60 MB)');const id=crypto.randomUUID();await putB(id,f);
+ S.msgs.push({id,f:'me',ts:Date.now(),k:'file',st:0,exp:S.ttl?Date.now()+S.ttl*1000:0,reply:replyTo,fname:f.name,mime:f.type||'application/octet-stream'});save();setReply(null);render();tx(S.msgs[S.msgs.length-1])};
+$('#mic').onclick=async()=>{if(rec){rec.stop();return}
+ try{const st=await navigator.mediaDevices.getUserMedia({audio:true});const ch=[];rec=new MediaRecorder(st);rec.ondataavailable=e=>ch.push(e.data);
+  rec.onstop=async()=>{st.getTracks().forEach(t=>t.stop());$('#mic').classList.remove('rec');rec=null;const bl=new Blob(ch,{type:ch[0].type});const id=crypto.randomUUID();await putB(id,bl);
+   S.msgs.push({id,f:'me',ts:Date.now(),k:'voice',st:0,exp:S.ttl?Date.now()+S.ttl*1000:0,fname:'Voice message',mime:bl.type});save();render();tx(S.msgs[S.msgs.length-1])};rec.start();$('#mic').classList.add('rec')}catch{toast('Microphone permission needed')}};
+// emoji + stickers
+const EM='😀 😂 🥰 😍 😘 😎 🤗 🤔 😢 😭 😡 🥳 😴 🤩 🙄 😇 😜 😏 😳 🤤 👍 👎 👏 🙏 💪 🔥 ❤️ 💔 💕 💋 ✨ 🎉 🌹 🍫 ☕ 🍕 🎂 🐱 🐶 🦋 🌙 ⭐ 🌈 🫶 🤝 😮 😅 🥺 😤'.split(' ');
+function grid(){const g=$('#grid');g.innerHTML='';g.className=pmode=='s'?'s':'';const list=pmode=='s'?[...new Set([...(S.rec||[]),...EM])]:EM;
+ list.forEach(e=>{const b=E('button','',e);b.onclick=()=>{if(pmode=='s'){S.rec=[e,...(S.rec||[]).filter(x=>x!=e)].slice(0,12);save();sendMsg('sticker',{text:e});$('#panel').hidden=true}else{$('#txt').value+=e;$('#txt').focus()}};g.append(b)})}
+$('#emo').onclick=()=>{const p=$('#panel');p.hidden=!p.hidden;if(!p.hidden)grid()};
+document.querySelectorAll('#tabs button').forEach(b=>b.onclick=()=>{pmode=b.dataset.m;document.querySelectorAll('#tabs button').forEach(x=>x.classList.toggle('on',x==b));grid()});
+
+$('#vc').onclick=()=>startCall(false);$('#vv').onclick=()=>startCall(true);$('#cend').onclick=endCall;
+$('#cmute').onclick=()=>{const t=lstream&&lstream.getAudioTracks()[0];if(t){t.enabled=!t.enabled;$('#cmute').classList.toggle('off',!t.enabled)}};
+$('#ccam').onclick=async()=>{facing=facing=='user'?'environment':'user';try{const ns=await mm(true),nt=ns.getVideoTracks()[0],snd=call.peerConnection.getSenders().find(s=>s.track&&s.track.kind=='video');lstream.getVideoTracks().forEach(t=>{t.stop();lstream.removeTrack(t)});lstream.addTrack(nt);await snd.replaceTrack(nt);ns.getAudioTracks().forEach(t=>t.stop());$('#lv').srcObject=lstream}catch{toast('Cannot switch camera')}};
+}
+function open(){cur=me;S.unread=0;save();$('#home').hidden=true;$('#chat').hidden=false;$('#txt').value='';$('#panel').hidden=true;setReply(null);bind();status();render();sendReads()}
+async function destroy(){iv.forEach(clearInterval);try{peer.destroy()}catch{}for(const m of S.msgs)await idb('del',m.id);A.chats=A.chats.filter(x=>x!==S);chats=chats.filter(x=>x!==me);save();showList()}
+try{connect()}catch(e){}const reco=()=>{try{if(!peer||peer.destroyed)connect();else if(peer.disconnected)peer.reconnect()}catch{}};const iv=[setInterval(()=>{reco();dial()},4000),setInterval(purge,5000)];
+Object.assign(me,{S,open,destroy,sendReads,reco,adopt,online:()=>online});return me}
+document.addEventListener('visibilitychange',()=>chats.forEach(c=>c.sendReads()));
+document.addEventListener('visibilitychange',()=>{if(document.hidden){hideAt=Date.now();document.body.classList.add('priv')}else{document.body.classList.remove('priv');if(hideAt&&!inCall&&started&&Date.now()-hideAt>8000)showDecoy()}});
+// ---- encrypted backup (AES-GCM, key from your passphrase) ----
+const b64=a=>{let s='';a.forEach(x=>s+=String.fromCharCode(x));return btoa(s)};
+async function key(p,salt){const k=await crypto.subtle.importKey('raw',new TextEncoder().encode(p),'PBKDF2',false,['deriveKey']);return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}
+async function backup(){const p=prompt('Choose a backup passphrase (you need it to restore):');if(!p)return;const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+ const ct=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv},await key(p,salt),new TextEncoder().encode(JSON.stringify(A))));const out=new Uint8Array(28+ct.length);out.set(salt);out.set(iv,16);out.set(ct,28);
+ const a=E('a');a.href=URL.createObjectURL(new Blob([b64(out)],{type:'text/plain'}));a.download='twosoul-'+new Date().toISOString().slice(0,10)+'.tsbak';a.click();toast('Backup saved (text chats only, not photos/files)')}
+async function restore(f){const p=prompt('Backup passphrase:');if(!p||!f)return;try{const a=Uint8Array.from(atob((await f.text()).trim()),c=>c.charCodeAt(0));
+ const t=await crypto.subtle.decrypt({name:'AES-GCM',iv:a.slice(16,28)},await key(p,a.slice(0,16)),a.slice(28));localStorage.removeItem('tsx');localStorage.ts=new TextDecoder().decode(t);location.reload()}catch{toast('Wrong passphrase or bad file')}}
+$('#rfile').onchange=e=>{restore(e.target.files[0]);e.target.value=''};$('#restore0').onclick=()=>$('#rfile').click();
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js');
+// ---- decoy calculator: shake phone (3x) or long-press the display to open the chats ----
+let sx,sy,sz,lastShake=0,shakes=0,mp=false;
+function onMotion(e){if($('#decoy').hidden)return;const a=e.accelerationIncludingGravity;if(!a)return;const d=Math.abs(a.x-sx)+Math.abs(a.y-sy)+Math.abs(a.z-sz);sx=a.x;sy=a.y;sz=a.z;
+ if(d>30){const t=Date.now();if(t-lastShake>150){shakes=t-lastShake<1000?shakes+1:1;lastShake=t;if(shakes>=3){shakes=0;reveal()}}}}
+addEventListener('devicemotion',onMotion);
+function motionPerm(){if(mp)return;mp=true;if(typeof DeviceMotionEvent!=='undefined'&&typeof DeviceMotionEvent.requestPermission=='function')DeviceMotionEvent.requestPermission().catch(()=>{})}
+(()=>{const d=$('#cd'),g=$('#cg');let a=null,op=null,c='0',fresh=false,tm;
+ const show=()=>{const n=Number(c);d.textContent=isNaN(n)?'Error':c.length>11?n.toPrecision(7).replace(/\.?0+(e|$)/,'$1'):c};
+ const calc=(x,y,o)=>o=='+'?x+y:o=='−'?x-y:o=='×'?x*y:o=='÷'?(y?x/y:NaN):y;
+ ['C','±','%','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','='].forEach(k=>{const b=E('button',/[÷×−+=]/.test(k)?'op':/[C±%]/.test(k)?'fn':'',k);if(k=='0')b.style.gridColumn='span 2';
+  b.onclick=()=>{motionPerm();
+   if(/\d/.test(k)){c=(fresh||c=='0')?k:c+k;fresh=false}
+   else if(k=='.'){if(fresh){c='0.';fresh=false}else if(!c.includes('.'))c+='.'}
+   else if(k=='C'){a=op=null;c='0';fresh=false}
+   else if(k=='±')c=String(-Number(c));else if(k=='%')c=String(Number(c)/100);
+   else{if(op&&!fresh){a=calc(a,Number(c),op);c=String(a)}else a=Number(c);op=k=='='?null:k;fresh=true}
+   show()};g.append(b)});
+ d.onpointerdown=()=>{tm=setTimeout(reveal,1500)};d.onpointerup=d.onpointerleave=d.oncontextmenu=()=>clearTimeout(tm)})();
+addEventListener('online',()=>chats.forEach(c=>c.reco()));
+// ---- no-internet mode: direct WebRTC over the same Wi-Fi / hotspot, paired by scanning QR codes ----
+const zip=async(b,c)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(new (c?CompressionStream:DecompressionStream)('deflate-raw'))).arrayBuffer());
+const enc64=async o=>'TS1.'+b64(await zip(te.encode(JSON.stringify(o)),1)).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+const dec64=async t=>{t=t.trim().replace(/^TS1\./,'').replace(/-/g,'+').replace(/_/g,'/');while(t.length%4)t+='=';return JSON.parse(td.decode(await zip(u8(t),0)))};
+function LocalConn(pc,dc){const h={};let qu=Promise.resolve(),pend=null;const emit=(e,d)=>(h[e]||[]).forEach(f=>f(d));dc.binaryType='arraybuffer';
+ const c={open:dc.readyState=='open',peer:'local',on:(e,f)=>{(h[e]=h[e]||[]).push(f)},close:()=>{try{dc.close();pc.close()}catch{}},send:o=>{qu=qu.then(()=>tx(o)).catch(()=>{})}};
+ const tx=async o=>{if(dc.readyState!='open')return;if(o.buf){const{buf,...hd}=o;hd.blen=buf.byteLength;dc.send(JSON.stringify(hd));for(let i=0;i<buf.byteLength;i+=16384){while(dc.bufferedAmount>1e6)await new Promise(r=>setTimeout(r,50));dc.send(buf.slice(i,i+16384))}}else dc.send(JSON.stringify(o))};
+ dc.onopen=()=>{c.open=true;emit('open')};dc.onclose=()=>{if(c.open){c.open=false;emit('close')}};
+ pc.onconnectionstatechange=()=>{if(['failed','closed'].includes(pc.connectionState)&&c.open){c.open=false;emit('close')}};
+ dc.onmessage=e=>{if(typeof e.data=='string'){const o=JSON.parse(e.data);if(o.blen)pend={o,p:[],n:0};else emit('data',o)}else if(pend){pend.p.push(e.data);pend.n+=e.data.byteLength;if(pend.n>=pend.o.blen){const o=pend.o;o.buf=new Blob(pend.p);delete o.blen;pend=null;emit('data',o)}}};
+ return c}
+const mkPC=async()=>{let ms=null;try{ms=await navigator.mediaDevices.getUserMedia({audio:true})}catch{}const pc=new RTCPeerConnection({iceServers:[]});pc.ms=ms;setTimeout(()=>pc.ms&&pc.ms.getTracks().forEach(t=>t.stop()),90000);return pc};
+const gathered=pc=>new Promise(r=>{const f=()=>{if(pc.iceGatheringState=='complete')r()};pc.addEventListener('icegatheringstatechange',f);f();setTimeout(r,4000)});
+const lean=x=>x.split('\r\n').filter(l=>!(l.startsWith('a=candidate')&&(l.split(' ')[4]||'').includes(':'))).join('\r\n');
+const watch=pc=>{pc.oniceconnectionstatechange=()=>{const t=pc.iceConnectionState;if(t=='checking')toast('Connecting…');if(t=='failed'||t=='disconnected')toast('Cannot reach your partner. Use the same Wi-Fi or one phone’s hotspot, allow the microphone on both phones, then try again.')}};
+let qrClose=null;
+function hook(ch,pc,dc){const c=LocalConn(pc,dc),up=()=>{if(pc.ms)pc.ms.getTracks().forEach(t=>t.stop());if(qrClose){qrClose();qrClose=null}toast('Connected without internet 💚')};c.open?up():c.on('open',up);ch.adopt(c)}
+function showToken(title,tok,nl,nf){sheet((x,close)=>{qrClose=close;x.append(E('b','',title));x.append(E('p','mu','Same Wi-Fi, or one phone’s hotspot. Allow the microphone on both phones.'));const d=E('div');d.style.cssText='background:#fff;padding:10px;border-radius:12px;margin:8px auto;display:grid;place-items:center';x.append(d);
+ try{new QRCode(d,{text:tok,width:300,height:300,correctLevel:QRCode.CorrectLevel.L})}catch{d.textContent='Too big for QR. Use Copy text.'}
+ const cp=E('button','','📋 Copy text instead');cp.onclick=()=>navigator.clipboard.writeText(tok).then(()=>toast('Copied'));x.append(cp);
+ if(nf){const n=E('button','b',nl);n.onclick=()=>{close();nf()};x.append(n)}const c=E('button','','Close');c.onclick=close;x.append(c)})}
+async function scanQR(cb){const ov=$('#scan'),v=$('#sv'),cv=$('#sc'),cx=cv.getContext('2d',{willReadFrequently:true});let st=null,on=true;ov.hidden=false;
+ const stop=()=>{on=false;ov.hidden=true;if(st)st.getTracks().forEach(t=>t.stop())};
+ const done=async t=>{t=t.trim();if(!/^TS1\./.test(t))return toast('Not a valid code');stop();try{await cb(t)}catch(e){toast('Could not connect: '+(e.message||'bad code'))}};
+ $('#scx').onclick=stop;$('#sok').onclick=()=>done($('#spaste').value);
+ try{st=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:1920},height:{ideal:1080}}});v.srcObject=st;await v.play()}catch{return toast('Camera blocked. Paste the text instead.')}
+ let bd=null;try{bd=new BarcodeDetector({formats:['qr_code']})}catch{}
+ const tick=async()=>{if(!on)return;try{if(v.videoWidth){let t=null;if(bd){const r=await bd.detect(v);t=r[0]&&r[0].rawValue}else{const k=Math.min(1,1280/v.videoWidth);cv.width=v.videoWidth*k;cv.height=v.videoHeight*k;cx.drawImage(v,0,0,cv.width,cv.height);const r=jsQR(cx.getImageData(0,0,cv.width,cv.height).data,cv.width,cv.height);t=r&&r.data}if(t&&/^TS1\./.test(t))return done(t)}}catch{}setTimeout(tick,bd?120:60)};tick()}
+async function offStart(ch){const S=ch.S;toast('Preparing… allow the microphone so phones can find each other');const pc=await mkPC(),dc=pc.createDataChannel('c');watch(pc);await pc.setLocalDescription(await pc.createOffer());await gathered(pc);
+ showToken('Step 1: your partner scans this',await enc64({c:S.code,r:S.role,n:S.name,s:lean(pc.localDescription.sdp)}),'Step 2: scan their reply',()=>scanQR(async t=>{const o=await dec64(t);await pc.setRemoteDescription({type:'answer',sdp:o.s});if(o.n&&!S.peer){S.peer=o.n;save()}hook(ch,pc,dc)}))}
+async function offJoin(){scanQR(async t=>{const o=await dec64(t);let ch=chats.find(h=>h.S.code==o.c);if(!ch){const C=newC(o.r=='a'?'b':'a',o.c,A.chats[0]?A.chats[0].name:(A.nm||'Me'));C.peer=o.n;A.chats.push(C);save();ch=Chat(C);chats.push(ch)}
+ const pc=await mkPC();watch(pc);pc.ondatachannel=e=>hook(ch,pc,e.channel);await pc.setRemoteDescription({type:'offer',sdp:o.s});await pc.setLocalDescription(await pc.createAnswer());await gathered(pc);
+ ch.open();showToken('Step 2: let your partner scan this reply',await enc64({n:ch.S.name,s:lean(pc.localDescription.sdp)}))})}
+$('#offj').onclick=async()=>{await newKey();A={chats:[],rec:[],nm:$('#name').value.trim()||'Me'};await ensureId();save();start(true);offJoin()};
+function fail(e){if(document.querySelector('.scr:not([hidden])'))return;$('#decoy').hidden=false;const d=E('pre','',String(e&&(e.stack||e.message)||e));d.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;background:#300;color:#fff;font:11px monospace;padding:8px;z-index:99;white-space:pre-wrap';d.onclick=()=>d.remove();document.body.append(d)}
+addEventListener('error',e=>fail(e.message));addEventListener('unhandledrejection',e=>fail(e.reason));
+boot().catch(fail);
+</script></body></html>
